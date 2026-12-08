@@ -1,10 +1,18 @@
-FROM node:lts
 
-# Install dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg imagemagick webp && apt-get clean
+FROM node:22-bookworm-slim
 
-# Set working directory
+# Working directory
 WORKDIR /app
+
+# Install media dependencies
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       ffmpeg \
+       imagemagick \
+       webp \
+       ca-certificates \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy package files
 COPY package*.json ./
@@ -12,14 +20,12 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install && npm cache clean --force
 
-# Copy application code
+# Copy bot source
 COPY . .
 
-# Expose port
+# Production environment
+ENV NODE_ENV=production
+
 EXPOSE 3000
 
-# Set environment
-ENV NODE_ENV production
-
-# Run command
-CMD ["npm", "run", "start"]
+CMD ["npm", "start"]
